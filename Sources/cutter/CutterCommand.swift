@@ -8,8 +8,31 @@ struct CutterCommand: ParsableCommand {
         commandName: "cutter",
         abstract: "Lossless video cutter — extract segments from mp4/mov without re-encoding.",
         version: "0.1.0",
-        subcommands: [Cut.self, Probe.self, Print.self]
+        subcommands: [Open.self, Cut.self, Probe.self, Print.self],
+        defaultSubcommand: Open.self
     )
+}
+
+struct Open: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        abstract: "Launch the Cutter GUI app (optionally opening a video)."
+    )
+
+    @Argument(help: "Video file to open (optional).")
+    var input: String?
+
+    func run() throws {
+        let open = Process()
+        open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        open.arguments = ["-a", "Cutter"] + (input.map { [$0] } ?? [])
+        try open.run()
+        open.waitUntilExit()
+        if open.terminationStatus != 0 {
+            throw ValidationError(
+                "could not launch Cutter — install the app first: ./scripts/package.sh then cp -r dist/Cutter.app /Applications/"
+            )
+        }
+    }
 }
 
 struct SegmentOptions: ParsableArguments {

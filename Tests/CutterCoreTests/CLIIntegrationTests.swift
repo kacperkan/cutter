@@ -81,6 +81,16 @@ import Foundation
         #expect(result.stdout.contains("00:00:02"))  // snapped start rendered
     }
 
+    @Test func openSubcommandIsWired() throws {
+        // Verify the GUI-launch subcommand parses without spawning the app.
+        let help = try run(["open", "--help"])
+        #expect(help.status == 0)
+        #expect(help.stdout.contains("Launch the Cutter GUI"))
+        // `open` is the default: bare `cutter --help` lists it.
+        let root = try run(["--help"])
+        #expect(root.stdout.contains("open"))
+    }
+
     @Test func printSmartEmitsScript() throws {
         let result = try run(["print", Fixtures.h264TwoSecondGOP.path, "--seg", "3.0-6.0", "--smart"])
         #expect(result.status == 0)
